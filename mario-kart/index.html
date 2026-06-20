@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mario Kart - Rainbow Road</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            font-family: 'Arial Black', Arial, sans-serif;
+            background: #000;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* UI Overlay */
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Speedometer */
+        #speedometer {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(200,200,255,0.8) 100%);
+            border-radius: 50%;
+            border: 4px solid #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5), inset 0 0 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #speed-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ff6b00;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        #speed-label {
+            font-size: 14px;
+            color: #333;
+            text-transform: uppercase;
+        }
+
+        /* Position Display */
+        #position-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 3px solid #fff;
+            box-shadow: 0 0 15px rgba(255,215,0,0.7);
+        }
+
+        #position-text {
+            font-size: 36px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Lap Counter */
+        #lap-counter {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, rgba(0,100,255,0.9) 0%, rgba(0,50,150,0.9) 100%);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 3px solid #fff;
+            box-shadow: 0 0 15px rgba(0,100,255,0.7);
+        }
+
+        #lap-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Item Box */
+        #item-box {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(200,200,255,0.8) 100%);
+            border-radius: 15px;
+            border: 4px solid #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: itemPulse 1s infinite;
+        }
+
+        @keyframes itemPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        #item-icon {
+            font-size: 50px;
+        }
+
+        /* Start/Finish Banner */
+        #start-banner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ff0000 0%, #ffffff 50%, #0000ff 100%);
+            padding: 30px 60px;
+            border-radius: 20px;
+            border: 5px solid #ffd700;
+            box-shadow: 0 0 30px rgba(255,215,0,0.8);
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        #start-banner.visible {
+            opacity: 1;
+        }
+
+        #start-text {
+            font-size: 48px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+            text-transform: uppercase;
+        }
+
+        /* Controls Help */
+        #controls-help {
+            position: absolute;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .key {
+            display: inline-block;
+            background: #fff;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin: 0 3px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="canvas-container"></div>
+        
+        <div id="ui-overlay">
+            <!-- Lap Counter -->
+            <div id="lap-counter">
+                <div id="lap-text">LAP 1/3</div>
+            </div>
+
+            <!-- Position Display -->
+            <div id="position-display">
+                <div id="position-text">1st</div>
+            </div>
+
+            <!-- Item Box -->
+            <div id="item-box">
+                <div id="item-icon">🍄</div>
+            </div>
+
+            <!-- Speedometer -->
+            <div id="speedometer">
+                <div id="speed-value">0</div>
+                <div id="speed-label">km/h</div>
+            </div>
+
+            <!-- Controls Help -->
+            <div id="controls-help">
+                <span class="key">W</span> Accelerate | 
+                <span class="key">S</span> Brake | 
+                <span class="key">A</span><span class="key">D</span> Steer | 
+                <span class="key">SPACE</span> Drift
+            </div>
+
+            <!-- Start Banner -->
+            <div id="start-banner">
+                <div id="start-text">READY?</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>
